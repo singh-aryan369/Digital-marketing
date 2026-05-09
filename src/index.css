@@ -1,0 +1,308 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; }
+  body {
+    @apply bg-cream text-ink font-sans transition-colors duration-300;
+    font-feature-settings: "ss01", "ss02";
+  }
+  html.dark body {
+    @apply bg-night text-moon;
+  }
+  h1, h2, h3, h4 { @apply font-serif tracking-tight; }
+  /* focus visibility */
+  :focus-visible {
+    outline: 2px solid #D98A7B;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  /* respect reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+    .hero-img { transform: none !important; }
+  }
+}
+
+@layer components {
+  .container-x { @apply max-w-container mx-auto px-5 sm:px-8 lg:px-12; }
+  .eyebrow { @apply uppercase tracking-eyebrow text-[12px] text-primary font-medium; }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark
+    text-white px-6 py-3 rounded text-sm font-medium tracking-wide
+    transition-all duration-200 ease-soft
+    hover:shadow-soft active:scale-[0.98];
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 border border-line hover:border-primary
+    text-ink px-6 py-3 rounded text-sm font-medium tracking-wide
+    transition-all duration-200 ease-soft bg-cream/60
+    dark:border-line-dark dark:text-moon dark:bg-night-2/40 dark:hover:border-primary
+    hover:shadow-soft active:scale-[0.98];
+  }
+  .link-arrow {
+    @apply inline-flex items-center gap-1 text-primary text-sm hover:text-primary-dark transition-colors
+    dark:hover:text-primary-soft;
+  }
+  .card {
+    @apply bg-cream-2 border border-line rounded
+    dark:bg-night-2 dark:border-line-dark;
+  }
+  .card-light {
+    @apply bg-cream border border-line rounded
+    dark:bg-night-3 dark:border-line-dark;
+  }
+  .skeleton {
+    background: linear-gradient(90deg, #F5EBE3 0%, #FBF5F0 50%, #F5EBE3 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+  }
+  html.dark .skeleton {
+    background: linear-gradient(90deg, #231D19 0%, #2E2622 50%, #231D19 100%);
+    background-size: 200% 100%;
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Page-transition fade applied by Layout on each route change. */
+  .route-fade-in {
+    animation: route-fade 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes route-fade {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Route skeleton fades out smoothly when content arrives. */
+  .route-skeleton {
+    animation: skel-in 200ms ease-out both;
+  }
+  @keyframes skel-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Suspense fallback panel (legacy, retained for non-route Suspense uses) */
+  .route-fallback {
+    @apply container-x py-32 flex items-center justify-center;
+  }
+  .route-fallback .pulse {
+    @apply w-10 h-10 rounded-full bg-primary/30 animate-ping;
+  }
+
+  /* Animated underline for primary nav links */
+  .nav-link {
+    position: relative;
+    padding-bottom: 4px;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: auto;
+    bottom: 0;
+    height: 1px;
+    width: 0%;
+    background: currentColor;
+    opacity: 0.7;
+    transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nav-link:hover::after,
+  .nav-link.is-active::after {
+    width: 100%;
+  }
+
+  /* Subtle product card glow + lift on hover */
+  .card-product {
+    @apply transition-all duration-300 ease-soft;
+  }
+  .card-product:hover {
+    @apply -translate-y-0.5 shadow-lift;
+    box-shadow: 0 0 0 1px rgba(217, 138, 123, 0.18),
+                0 2px 4px rgba(42, 35, 32, 0.05),
+                0 8px 24px rgba(42, 35, 32, 0.08);
+  }
+
+  /* Brief flash + pop applied to add-to-cart / place-order button on success */
+  .btn-success-flash {
+    animation: btn-flash 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes btn-flash {
+    0%   { background-color: var(--btn-flash-from, #D98A7B); transform: scale(1); }
+    25%  { background-color: #4F8A5A; transform: scale(1.02); }
+    70%  { background-color: #4F8A5A; }
+    100% { background-color: var(--btn-flash-to,   #D98A7B); transform: scale(1); }
+  }
+
+  /* Carousel dot indicators */
+  .carousel-dot {
+    @apply w-2 h-2 rounded-full bg-line dark:bg-line-dark transition-all duration-300 ease-soft;
+  }
+  .carousel-dot.is-active {
+    @apply bg-primary w-6;
+  }
+
+  /* Stagger fade-in for grids — items animate in one after another */
+  .grid-stagger-item {
+    opacity: 0;
+    transform: translateY(14px);
+    animation: stagger-in 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+  @keyframes stagger-in {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Hero video — soft Ken Burns drift to keep the frame alive even when */
+  /* the actual <video> source is loading or unavailable.                */
+  .hero-media {
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-media video,
+  .hero-media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hero-media video {
+    opacity: 0;
+    transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hero-media video.is-ready {
+    opacity: 1;
+  }
+  .hero-media img {
+    animation: ken-burns 18s ease-in-out infinite alternate;
+  }
+  @keyframes ken-burns {
+    from { transform: scale(1) translate(0, 0); }
+    to   { transform: scale(1.08) translate(-1.2%, -0.8%); }
+  }
+  .hero-media .play-pulse {
+    position: absolute;
+    inset: auto auto 16px 16px;
+    z-index: 2;
+    width: 38px;
+    height: 38px;
+    border-radius: 9999px;
+    background: rgba(251, 245, 240, 0.85);
+    color: #2A2320;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 6px 20px rgba(42, 35, 32, 0.18);
+  }
+  .hero-media .play-pulse::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 9999px;
+    border: 1px solid rgba(217, 138, 123, 0.55);
+    animation: ring-pulse 2.4s ease-out infinite;
+  }
+  @keyframes ring-pulse {
+    0%   { transform: scale(0.85); opacity: 0.9; }
+    100% { transform: scale(1.4);  opacity: 0;   }
+  }
+}
+
+/* Skip link */
+.skip-to-content {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+}
+.skip-to-content:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 100;
+  background: #2A2320;
+  color: #FBF5F0;
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+}
+
+/* Hide scrollbar for horizontal scrollers but keep functional */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ── VideoHero — animated SVG "video" loop ─────────────────────────────── */
+.vh-blob   { transform-origin: center; will-change: transform, opacity; }
+.vh-blob-1 { animation: vh-drift-a 14s ease-in-out infinite alternate; }
+.vh-blob-2 { animation: vh-drift-b 18s ease-in-out infinite alternate; }
+.vh-blob-3 { animation: vh-drift-c 22s ease-in-out infinite alternate; }
+@keyframes vh-drift-a {
+  from { transform: translate(0, 0)     scale(1);    }
+  to   { transform: translate(40px, -25px) scale(1.1); }
+}
+@keyframes vh-drift-b {
+  from { transform: translate(0, 0)        scale(1);    }
+  to   { transform: translate(-50px, 30px) scale(1.05); }
+}
+@keyframes vh-drift-c {
+  from { transform: translate(0, 0)       scale(1);    }
+  to   { transform: translate(-30px, 40px) scale(0.95); }
+}
+
+.vh-drop {
+  transform-origin: 400px 100px;
+  animation: vh-drop-fall 7s cubic-bezier(0.55, 0.05, 0.6, 1) infinite;
+}
+@keyframes vh-drop-fall {
+  0%, 25%   { transform: translateY(-110px) scaleY(1);   opacity: 0.95; }
+  60%       { transform: translateY(140px)  scaleY(1.4); opacity: 0.95; }
+  62%       { transform: translateY(160px)  scaleY(0.2); opacity: 0;    }
+  63%, 100% { transform: translateY(-110px) scaleY(1);   opacity: 0;    }
+}
+
+.vh-ripple   { transform-origin: 400px 260px; opacity: 0; }
+.vh-ripple-1 { animation: vh-ripple 7s ease-out infinite; animation-delay: 4.0s; }
+.vh-ripple-2 { animation: vh-ripple 7s ease-out infinite; animation-delay: 4.3s; }
+.vh-ripple-3 { animation: vh-ripple 7s ease-out infinite; animation-delay: 4.6s; }
+@keyframes vh-ripple {
+  0%   { transform: scale(0.4); opacity: 0; }
+  10%  { opacity: 0.9; }
+  90%  { transform: scale(8); opacity: 0; }
+  100% { transform: scale(8); opacity: 0; }
+}
+
+.vh-particles circle {
+  animation: vh-float 9s ease-in-out infinite alternate;
+}
+.vh-particles circle:nth-child(2) { animation-duration: 11s; animation-delay: -2s; }
+.vh-particles circle:nth-child(3) { animation-duration: 13s; animation-delay: -4s; }
+.vh-particles circle:nth-child(4) { animation-duration: 12s; animation-delay: -1s; }
+.vh-particles circle:nth-child(5) { animation-duration: 10s; animation-delay: -3s; }
+@keyframes vh-float {
+  from { transform: translate(0, 0); opacity: 0.4; }
+  to   { transform: translate(15px, -25px); opacity: 0.8; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vh-blob, .vh-drop, .vh-ripple, .vh-particles circle {
+    animation: none !important;
+  }
+}
